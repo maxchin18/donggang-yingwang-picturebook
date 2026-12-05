@@ -118,6 +118,20 @@
   $('.lb-close').addEventListener('click', () => lb.close());
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
 
+  // ---------- 背景動畫：右上角可暫停；系統設定「減少動態效果」時預設暫停 ----------
+  const mbtn = $('.motion');
+  function setStill(v, save) {
+    document.documentElement.classList.toggle('still', v);
+    mbtn.setAttribute('aria-pressed', String(!v));
+    $('span', mbtn).textContent = v ? '▶' : '❚❚';
+    mbtn.title = v ? '播放背景動畫' : '暫停背景動畫';
+    if (save) try { localStorage.setItem('bg-still', v ? '1' : '0'); } catch (_) { /* 無痕模式 */ }
+  }
+  let saved = null;
+  try { saved = localStorage.getItem('bg-still'); } catch (_) { /* 無痕模式 */ }
+  setStill(saved == null ? matchMedia('(prefers-reduced-motion: reduce)').matches : saved === '1', false);
+  mbtn.addEventListener('click', () => setStill(!document.documentElement.classList.contains('still'), true));
+
   // ---------- 上方選單：目前在哪一區 ----------
   const links = $$('.topbar nav a');
   const secs = links.map((a) => $(a.getAttribute('href')));
